@@ -10,6 +10,11 @@ import '../services/auth_service.dart';
 
 // Imports the home screen
 import 'home_screen.dart';
+// Imports Provider state management
+import 'package:provider/provider.dart';
+
+// Imports the journey provider
+import '../providers/journey_provider.dart';
 
 // Creates the welcome screen
 class WelcomeScreen extends StatefulWidget {
@@ -37,43 +42,35 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     });
 
     try {
-
       // Creates or restores an anonymous session
       await _authService.signInAnonymously();
-
-      // Checks whether the screen is still active
-      if (!mounted) return;
-
-      // Opens the home screen
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (context) => const HomeScreen(),
-        ),
-      );
-
     } catch (e) {
+      // Logs the error without blocking navigation or showing network error snackbars
+      debugPrint('TripMint authentication error (continuing offline): $e');
+    }
 
-      // Checks whether the screen is still active
-      if (!mounted) return;
+    // Checks whether the screen is still active
+    if (!mounted) return;
 
-      // Displays an error message
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Unable to start TripMint. Please check your internet connection and try again.',
-          ),
+    // Opens the home screen after authentication
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ChangeNotifierProvider(
+          // Creates the journey provider
+          create: (context) => JourneyProvider(),
+
+          // Connects the provider to the home screen
+          child: const HomeScreen(),
         ),
-      );
+      ),
+    );
 
-    } finally {
-
-      // Stops the loading indicator
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
-      }
+    // Stops the loading indicator if screen is still mounted
+    if (mounted) {
+      setState(() {
+        _isLoading = false;
+      });
     }
   }
 
