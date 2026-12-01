@@ -2,19 +2,20 @@
 // Imports Flutter's Material design components
 import 'package:material_ui/material_ui.dart';
 
+// Imports Provider state management
+import 'package:provider/provider.dart';
+
 // Imports the common application theme
 import '../theme/app_theme.dart';
 
 // Imports the authentication service
 import '../services/auth_service.dart';
 
-// Imports the home screen
-import 'home_screen.dart';
-// Imports Provider state management
-import 'package:provider/provider.dart';
-
 // Imports the journey provider
 import '../providers/journey_provider.dart';
+
+// Imports the home screen
+import 'home_screen.dart';
 
 // Creates the welcome screen
 class WelcomeScreen extends StatefulWidget {
@@ -42,35 +43,58 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     });
 
     try {
+
       // Creates or restores an anonymous session
       await _authService.signInAnonymously();
-    } catch (e) {
-      // Logs the error without blocking navigation or showing network error snackbars
-      debugPrint('TripMint authentication error (continuing offline): $e');
-    }
 
-    // Checks whether the screen is still active
-    if (!mounted) return;
+      // Confirms that an authenticated user exists
+      if (_authService.currentUser == null) {
+        throw StateError('Authentication unsuccessful.');
+      }
 
-    // Opens the home screen after authentication
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(
-        builder: (context) => ChangeNotifierProvider(
-          // Creates the journey provider
-          create: (context) => JourneyProvider(),
+      // Checks whether the screen is still active
+      if (!mounted) return;
 
-          // Connects the provider to the home screen
-          child: const HomeScreen(),
+      // Opens the home screen after successful authentication
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (context) => ChangeNotifierProvider(
+
+            // Creates the journey provider
+            create: (context) => JourneyProvider(),
+
+            // Connects the provider to the home screen
+            child: const HomeScreen(),
+          ),
         ),
-      ),
-    );
+      );
 
-    // Stops the loading indicator if screen is still mounted
-    if (mounted) {
-      setState(() {
-        _isLoading = false;
-      });
+    } catch (e) {
+
+      // Logs the actual authentication error
+      debugPrint('TripMint authentication error: $e');
+
+      // Checks whether the screen is still active
+      if (!mounted) return;
+
+      // Displays a user-friendly error message
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Unable to start TripMint. Please try again.',
+          ),
+        ),
+      );
+
+    } finally {
+
+      // Stops the loading indicator
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
     }
   }
 
@@ -200,7 +224,9 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                       child: ElevatedButton(
 
                         // Prevents repeated button presses
-                        onPressed: _isLoading ? null : _getStarted,
+                        onPressed: _isLoading
+                            ? null
+                            : _getStarted,
 
                         // Sets the button colours
                         style: ElevatedButton.styleFrom(
@@ -215,6 +241,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                           height: 24,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
+                            color: AppTheme.primaryColor,
                           ),
                         )
                             : const Text('Get Started'),
