@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "753465559345",
+    "project_id": "tripmint-7c3ff",
+    "storage_bucket": "tripmint-7c3ff.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:753465559345:android:0e84359a7c26111a834810",
+        "android_client_info": {
+          "package_name": "com.example.tripmint"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC14Cl7Ih_xXg7tH2iLo7ILL51AhgrtGNo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
