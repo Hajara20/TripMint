@@ -2,32 +2,94 @@
 // Imports Flutter's Material design components
 import 'package:material_ui/material_ui.dart';
 
-// Imports the common TripMint theme
+// Imports the common application theme
 import '../theme/app_theme.dart';
 
-// Creates the welcome screen
-class WelcomeScreen extends StatelessWidget {
+// Imports the authentication service
+import '../services/auth_service.dart';
 
-  // Constructor of the welcome screen
+// Imports the home screen
+import 'home_screen.dart';
+
+// Creates the welcome screen
+class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});
+
+  @override
+  State<WelcomeScreen> createState() => _WelcomeScreenState();
+}
+
+// Manages the welcome screen state
+class _WelcomeScreenState extends State<WelcomeScreen> {
+
+  // Creates the authentication service
+  final AuthService _authService = AuthService();
+
+  // Tracks the loading status
+  bool _isLoading = false;
+
+  // Starts the application using anonymous authentication
+  Future<void> _getStarted() async {
+
+    // Displays the loading indicator
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+
+      // Creates or restores an anonymous session
+      await _authService.signInAnonymously();
+
+      // Checks whether the screen is still active
+      if (!mounted) return;
+
+      // Opens the home screen
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const HomeScreen(),
+        ),
+      );
+
+    } catch (e) {
+
+      // Checks whether the screen is still active
+      if (!mounted) return;
+
+      // Displays an error message
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Unable to start TripMint. Please check your internet connection and try again.',
+          ),
+        ),
+      );
+
+    } finally {
+
+      // Stops the loading indicator
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
 
-    // Provides the main screen layout
+    // Creates the welcome screen layout
     return Scaffold(
-
-      // Keeps content away from the system status bar
       body: SafeArea(
 
         // Allows scrolling on smaller devices
         child: SingleChildScrollView(
-
-          // Arranges screen elements vertically
           child: Column(
             children: [
 
-              // Creates the top branding section
+              // Creates the branding section
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(32),
@@ -43,7 +105,7 @@ class WelcomeScreen extends StatelessWidget {
                       color: Colors.white,
                     ),
 
-                    // Adds vertical spacing
+                    // Adds spacing below the icon
                     SizedBox(height: 20),
 
                     // Displays the application name
@@ -56,6 +118,7 @@ class WelcomeScreen extends StatelessWidget {
                       ),
                     ),
 
+                    // Adds spacing below the application name
                     SizedBox(height: 10),
 
                     // Displays the application tagline
@@ -139,41 +202,25 @@ class WelcomeScreen extends StatelessWidget {
 
                       child: ElevatedButton(
 
-                        // Temporary action until registration is developed
-                        onPressed: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Registration coming soon'),
-                            ),
-                          );
-                        },
+                        // Prevents repeated button presses
+                        onPressed: _isLoading ? null : _getStarted,
 
-                        // Defines the button colours
+                        // Sets the button colours
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppTheme.primaryColor,
                           foregroundColor: Colors.white,
                         ),
 
-                        child: const Text('Get Started'),
-                      ),
-                    ),
-
-                    const SizedBox(height: 10),
-
-                    // Creates the sign-in button
-                    TextButton(
-
-                      // Temporary action until login is developed
-                      onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Sign in coming soon'),
+                        // Displays loading or button text
+                        child: _isLoading
+                            ? const SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
                           ),
-                        );
-                      },
-
-                      child: const Text(
-                        'Already have an account? Sign In',
+                        )
+                            : const Text('Get Started'),
                       ),
                     ),
                   ],
