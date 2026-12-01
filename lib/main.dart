@@ -1,120 +1,127 @@
+
+// Imports Flutter's Material design components
 import 'package:material_ui/material_ui.dart';
 
+// Imports the custom TripMint theme
+import 'theme/app_theme.dart';
+
+// Starting point of the application
 void main() {
+
+  // Starts the TripMint application
   runApp(const MyApp());
 }
 
+// Main application widget
 class MyApp extends StatelessWidget {
+
+  // Constructor of the main application
   const MyApp({super.key});
 
-  // This widget is the root of your application.
+  // Builds the main application
   @override
   Widget build(BuildContext context) {
+
+    // Creates the Material application
     return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
-      ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+
+      // Sets the application name
+      title: 'TripMint',
+
+      // Removes the debug banner
+      debugShowCheckedModeBanner: false,
+
+      // Applies the custom TripMint theme
+      theme: AppTheme.lightTheme,
+
+      // Opens the home screen
+      home: const MyHomePage(),
     );
   }
 }
 
+// Creates a home screen that can update its content
 class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
 
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
+  // Constructor of the home screen
+  const MyHomePage({super.key});
 
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
-  final String title;
-
+  // Creates the state of the home screen
   @override
   State<MyHomePage> createState() => _MyHomePageState();
 }
 
+// Manages the state of the home screen
 class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
 
-  void _incrementCounter() {
+  // Stores the current counter value
+  int counter = 0;
+
+  // Increases the counter value
+  void incrementCounter() {
+
+    // Updates the screen when the value changes
     setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
+      counter++;
     });
   }
 
+  // Builds the home screen interface
   @override
   Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
+
+    // Provides the basic screen layout
     return Scaffold(
+
+      // Displays the application header
       appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
+        title: const Text('TripMint'),
       ),
+
+      // Places the content in the centre
       body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
+
+        // Arranges the content vertically
         child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
+
+          // Centres the content vertically
+          mainAxisAlignment: MainAxisAlignment.center,
+
+          // Contains the screen elements
           children: [
-            const Text('You have pushed the button this many times:'),
+
+            // Displays the counter description
+            const Text(
+              'You have pushed the button this many times:',
+            ),
+
+            // Displays the current counter value
             Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
+              '$counter',
+
+              // Sets the counter text appearance
+              style: const TextStyle(
+                fontSize: 30,
+                color: AppTheme.textColor,
+              ),
             ),
           ],
         ),
       ),
+
+      // Creates a floating button
       floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
+
+        // Increases the counter when pressed
+        onPressed: incrementCounter,
+
+        // Sets the button background colour
+        backgroundColor: AppTheme.primaryColor,
+
+        // Sets the button icon colour
+        foregroundColor: Colors.white,
+
+        // Displays the plus icon
         child: const Icon(Icons.add),
       ),
     );
