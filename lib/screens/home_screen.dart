@@ -5,14 +5,16 @@ import 'package:material_ui/material_ui.dart';
 // Imports Provider state management
 import 'package:provider/provider.dart';
 
-// Imports the journey provider
+// Imports the journey and expense providers
 import '../providers/journey_provider.dart';
+import '../providers/expense_provider.dart';
 
 // Imports the application theme
 import '../theme/app_theme.dart';
 
-// Imports the My Journeys screen
+// Imports the required screens
 import 'journeys_screen.dart';
+import 'expenses_screen.dart';
 
 // Creates the home dashboard
 class HomeScreen extends StatelessWidget {
@@ -123,6 +125,57 @@ class HomeScreen extends StatelessWidget {
                       ),
                     ),
                   ],
+                ),
+              ),
+
+              const SizedBox(height: 24),
+
+              // Creates the Travel Expenses button
+              SizedBox(
+                width: double.infinity,
+
+                child: ElevatedButton.icon(
+
+                  // Displays the expense icon
+                  icon: const Icon(Icons.receipt_long),
+
+                  // Displays the button label
+                  label: const Text('Travel Expenses'),
+
+                  // Sets the button appearance
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppTheme.primaryColor,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.all(16),
+                  ),
+
+                  // Opens the Travel Expenses screen
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+
+                        // Provides access to both providers
+                        builder: (context) => MultiProvider(
+                          providers: [
+
+                            // Shares the existing journey provider
+                            ChangeNotifierProvider.value(
+                              value: journeyProvider,
+                            ),
+
+                            // Creates a new expense provider
+                            ChangeNotifierProvider(
+                              create: (context) => ExpenseProvider(),
+                            ),
+                          ],
+
+                          // Displays the Travel Expenses screen
+                          child: const ExpensesScreen(),
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ),
 
