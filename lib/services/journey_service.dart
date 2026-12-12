@@ -50,6 +50,17 @@ class JourneyService {
     await _journeys.doc(journey.id).update(journey.toMap());
   }
 
+  // Updates only the budget of a selected journey
+  Future<void> updateBudget(String journeyId, double budget) async {
+    // Checks whether the budget is valid
+    if (!budget.isFinite || budget <= 0) {
+      throw StateError('Enter a valid budget.');
+    }
+
+    // Updates only the budget field to reduce data conflicts
+    await _journeys.doc(journeyId).update({'budget': budget});
+  }
+
   // Deletes a journey after checking associated expenses
   Future<void> deleteJourney(String journeyId) async {
     // Retrieves the authenticated user
