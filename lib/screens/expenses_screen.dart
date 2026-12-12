@@ -13,6 +13,9 @@ import '../providers/journey_provider.dart';
 // Imports the application theme
 import '../theme/app_theme.dart';
 
+// Imports the synchronisation status widget
+import '../widgets/sync_status.dart';
+
 // Creates the expenses screen
 class ExpensesScreen extends StatefulWidget {
   const ExpensesScreen({super.key});
@@ -59,6 +62,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
         await provider.updateExpense(result);
       }
 
+      // Checks whether the screen is still available
       if (!mounted) return;
 
       // Displays a confirmation message
@@ -94,13 +98,22 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+
+        // Displays the confirmation title
         title: const Text('Delete Expense'),
+
+        // Displays the selected expense description
         content: Text('Delete ${expense.description}?'),
+
         actions: [
+
+          // Cancels the deletion
           TextButton(
             onPressed: () => Navigator.pop(context, false),
             child: const Text('Cancel'),
           ),
+
+          // Confirms the deletion
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             child: const Text('Delete'),
@@ -184,10 +197,19 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
 
             // Displays the journey dropdown
             DropdownButtonFormField<String>(
-              key: ValueKey(hasSelection ? _selectedJourneyId : null),
-              initialValue: hasSelection ? _selectedJourneyId : null,
+
+              // Updates the dropdown when the selection changes
+              key: ValueKey(
+                hasSelection ? _selectedJourneyId : null,
+              ),
+
+              // Displays the currently selected journey
+              initialValue:
+              hasSelection ? _selectedJourneyId : null,
+
               isExpanded: true,
 
+              // Sets the dropdown appearance
               decoration: InputDecoration(
                 filled: true,
                 fillColor: Colors.white,
@@ -200,6 +222,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
 
               // Creates the dropdown options
               items: journeys.map((journey) {
+
                 return DropdownMenuItem<String>(
                   value: journey.id,
                   child: Text(
@@ -207,27 +230,43 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                     overflow: TextOverflow.ellipsis,
                   ),
                 );
+
               }).toList(),
 
               // Loads expenses for the selected journey
               onChanged: (value) {
+
+                // Updates the selected journey
                 setState(() {
                   _selectedJourneyId = value;
                 });
 
+                // Retrieves the selected journey's expenses
                 if (value != null) {
                   provider.loadExpenses(value);
                 }
               },
             ),
 
-            const SizedBox(height: 20),
+            const SizedBox(height: 16),
+
+            // Displays the expense synchronisation status
+            if (hasSelection &&
+                !provider.isLoading &&
+                provider.errorMessage == null)
+              SyncStatus(
+                isFromCache: provider.isFromCache,
+                hasPendingWrites: provider.hasPendingWrites,
+              ),
+
+            const SizedBox(height: 16),
 
             // Displays the total expense card
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(20),
 
+              // Sets the expense card appearance
               decoration: BoxDecoration(
                 color: AppTheme.primaryColor,
                 borderRadius: BorderRadius.circular(16),
@@ -237,9 +276,12 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
 
+                  // Displays the expense card heading
                   const Text(
                     'Total Expenses',
-                    style: TextStyle(color: Colors.white),
+                    style: TextStyle(
+                      color: Colors.white,
+                    ),
                   ),
 
                   const SizedBox(height: 8),
@@ -252,6 +294,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                         provider.errorMessage != null
                         ? 'Unavailable'
                         : 'LKR ${provider.totalExpenses.toStringAsFixed(2)}',
+
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 28,
@@ -266,10 +309,16 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
 
             // Displays the expense list
             Expanded(
+
+              // Checks whether a journey is selected
               child: !hasSelection
                   ? const Center(
-                child: Text('Select a journey to view expenses.'),
+                child: Text(
+                  'Select a journey to view expenses.',
+                ),
               )
+
+              // Displays expenses for the selected journey
                   : _buildExpenseList(provider),
             ),
           ],
@@ -280,10 +329,18 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
       floatingActionButton: !hasSelection
           ? null
           : FloatingActionButton.extended(
+
+        // Sets the button colours
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
+
+        // Opens the expense form
         onPressed: () => _openExpenseForm(),
+
+        // Displays the button icon
         icon: const Icon(Icons.add),
+
+        // Displays the button label
         label: const Text('Add Expense'),
       ),
     );
@@ -301,11 +358,16 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
 
     // Displays database errors
     if (provider.errorMessage != null) {
+
       return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+
+            // Displays the error message
             Text(provider.errorMessage!),
+
+            // Allows the user to retry
             TextButton(
               onPressed: () {
                 provider.loadExpenses(_selectedJourneyId!);
@@ -319,6 +381,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
 
     // Displays an empty state
     if (provider.expenses.isEmpty) {
+
       return const Center(
         child: Text('No expenses recorded yet.'),
       );
@@ -326,7 +389,11 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
 
     // Displays saved expenses
     return ListView.builder(
+
+      // Prevents the floating button from covering expenses
       padding: const EdgeInsets.only(bottom: 80),
+
+      // Retrieves the number of expenses
       itemCount: provider.expenses.length,
 
       itemBuilder: (context, index) {
@@ -338,11 +405,14 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
         final date = MaterialLocalizations.of(context)
             .formatShortDate(expense.date);
 
+        // Creates the expense card
         return Card(
           color: Colors.white,
           margin: const EdgeInsets.only(bottom: 12),
 
           child: ListTile(
+
+            // Displays the expense icon
             leading: const Icon(
               Icons.receipt_long,
               color: AppTheme.secondaryColor,
@@ -361,22 +431,29 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
 
             // Displays edit and delete options
             trailing: PopupMenuButton<String>(
+
+              // Handles the selected option
               onSelected: (value) {
 
+                // Opens the form to edit the expense
                 if (value == 'edit') {
                   _openExpenseForm(expense: expense);
                 }
 
+                // Opens the deletion confirmation
                 if (value == 'delete') {
                   _deleteExpense(expense);
                 }
               },
 
+              // Creates the menu options
               itemBuilder: (context) => const [
+
                 PopupMenuItem(
                   value: 'edit',
                   child: Text('Edit'),
                 ),
+
                 PopupMenuItem(
                   value: 'delete',
                   child: Text('Delete'),
@@ -444,9 +521,14 @@ class _ExpenseFormState extends State<ExpenseForm> {
 
     // Loads existing values when editing
     if (expense != null) {
+
       _descriptionController.text = expense.description;
-      _amountController.text = expense.amount.toStringAsFixed(2);
+
+      _amountController.text =
+          expense.amount.toStringAsFixed(2);
+
       _category = expense.category;
+
       _date = expense.date;
     }
   }
@@ -464,6 +546,7 @@ class _ExpenseFormState extends State<ExpenseForm> {
 
     // Updates the selected date
     if (selectedDate != null && mounted) {
+
       setState(() {
         _date = selectedDate;
       });
@@ -478,11 +561,25 @@ class _ExpenseFormState extends State<ExpenseForm> {
 
     // Creates an expense object
     final expense = Expense(
+
+      // Retains the existing ID when editing
       id: widget.expense?.id ?? '',
+
+      // Associates the expense with a journey
       journeyId: widget.journeyId,
+
+      // Retrieves the expense description
       description: _descriptionController.text.trim(),
+
+      // Retrieves the selected category
       category: _category,
-      amount: double.parse(_amountController.text.trim()),
+
+      // Converts the amount into a decimal number
+      amount: double.parse(
+        _amountController.text.trim(),
+      ),
+
+      // Retrieves the selected date
       date: _date,
     );
 
@@ -502,7 +599,9 @@ class _ExpenseFormState extends State<ExpenseForm> {
             : 'Edit Expense',
       ),
 
+      // Allows the form to scroll
       content: SingleChildScrollView(
+
         child: Form(
           key: _formKey,
 
@@ -513,14 +612,19 @@ class _ExpenseFormState extends State<ExpenseForm> {
               // Collects the expense description
               TextFormField(
                 controller: _descriptionController,
+
                 decoration: const InputDecoration(
                   labelText: 'Description',
                 ),
 
+                // Validates the description
                 validator: (value) {
-                  if (value == null || value.trim().isEmpty) {
+
+                  if (value == null ||
+                      value.trim().isEmpty) {
                     return 'Enter a description';
                   }
+
                   return null;
                 },
               ),
@@ -531,7 +635,9 @@ class _ExpenseFormState extends State<ExpenseForm> {
               TextFormField(
                 controller: _amountController,
 
-                keyboardType: const TextInputType.numberWithOptions(
+                // Displays a numeric keyboard
+                keyboardType:
+                const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
 
@@ -542,8 +648,13 @@ class _ExpenseFormState extends State<ExpenseForm> {
 
                 // Validates the expense amount
                 validator: (value) {
-                  final amount = double.tryParse(value?.trim() ?? '');
 
+                  // Attempts to convert the input into a number
+                  final amount = double.tryParse(
+                    value?.trim() ?? '',
+                  );
+
+                  // Rejects invalid or non-positive amounts
                   if (amount == null ||
                       !amount.isFinite ||
                       amount <= 0) {
@@ -565,16 +676,21 @@ class _ExpenseFormState extends State<ExpenseForm> {
                   labelText: 'Category',
                 ),
 
+                // Creates the category dropdown options
                 items: _categories.map((category) {
+
                   return DropdownMenuItem<String>(
                     value: category,
                     child: Text(category),
                   );
+
                 }).toList(),
 
                 // Updates the selected category
                 onChanged: (value) {
+
                   if (value != null) {
+
                     setState(() {
                       _category = value;
                     });
@@ -586,14 +702,19 @@ class _ExpenseFormState extends State<ExpenseForm> {
 
               // Displays the selected date
               ListTile(
-                leading: const Icon(Icons.calendar_today),
+                leading: const Icon(
+                  Icons.calendar_today,
+                ),
+
                 title: const Text('Expense Date'),
 
+                // Formats the selected date
                 subtitle: Text(
                   MaterialLocalizations.of(context)
                       .formatShortDate(_date),
                 ),
 
+                // Opens the date picker
                 onTap: _selectDate,
               ),
             ],
@@ -621,8 +742,11 @@ class _ExpenseFormState extends State<ExpenseForm> {
   // Releases the text controllers
   @override
   void dispose() {
+
     _descriptionController.dispose();
+
     _amountController.dispose();
+
     super.dispose();
   }
 }

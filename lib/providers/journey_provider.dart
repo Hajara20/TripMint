@@ -1,9 +1,12 @@
 
-// Imports Dart stream subscription support
+// Imports asynchronous stream functionality
 import 'dart:async';
 
-// Imports Flutter state management components
+// Imports Flutter state management functionality
 import 'package:flutter/foundation.dart';
+
+// Imports Cloud Firestore
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 // Imports the journey model
 import '../models/journey.dart';
@@ -14,41 +17,56 @@ import '../services/journey_service.dart';
 // Manages journey data and application state
 class JourneyProvider extends ChangeNotifier {
 
-  // Creates an instance of the journey service
+  // Creates the journey service
   final JourneyService _journeyService = JourneyService();
 
-  // Stores the list of journeys
+  // Stores the available journeys
   List<Journey> _journeys = [];
 
-  // Tracks the loading status
+  // Stores the loading status
   bool _isLoading = true;
 
-  // Stores database error messages
+  // Stores the error message
   String? _errorMessage;
 
-  // Stores the database stream subscription
-  StreamSubscription<List<Journey>>? _subscription;
+  // Stores whether data comes from the local cache
+  bool _isFromCache = true;
 
-  // Provides access to the journey list
+  // Stores whether changes are awaiting synchronisation
+  bool _hasPendingWrites = false;
+
+  // Stores the Firestore stream subscription
+  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>?
+  _subscription;
+
+  // Returns the journey list
   List<Journey> get journeys => List.unmodifiable(_journeys);
 
-  // Provides access to the loading status
+  // Returns the loading status
   bool get isLoading => _isLoading;
 
-  // Provides access to error messages
+  // Returns the error message
   String? get errorMessage => _errorMessage;
+
+  // Returns the cache status
+  bool get isFromCache => _isFromCache;
+
+  // Returns the pending synchronisation status
+  bool get hasPendingWrites => _hasPendingWrites;
 
   // Returns the total number of journeys
   int get totalJourneys => _journeys.length;
 
-  // Calculates the total planned travel budget
+  // Calculates the total travel budget
   double get totalBudget {
 
-    // Stores the calculated total
+    // Stores the total budget
     double total = 0;
 
-    // Adds the budget of each journey
+    // Goes through each journey
     for (final journey in _journeys) {
+
+      // Adds the journey budget to the total
       total += journey.budget;
     }
 
@@ -61,33 +79,47 @@ class JourneyProvider extends ChangeNotifier {
     loadJourneys();
   }
 
-  // READ - Listens for journey data changes
+  // Retrieves journeys from Firestore
   void loadJourneys() {
 
-    // Cancels any previous subscription
+    // Cancels the previous subscription
     _subscription?.cancel();
 
-    // Listens to the Firestore journey collection
+    // Listens for Firestore updates
     _subscription = _journeyService.getJourneys().listen(
 
-          (journeys) {
+          (snapshot) {
 
-        // Updates the journey list
-        _journeys = journeys;
+        // Converts Firestore documents into journey objects
+        _journeys = snapshot.docs.map((doc) {
+
+          return Journey.fromMap(
+            doc.id,
+            doc.data(),
+          );
+
+        }).toList();
+
+        // Retrieves the local cache status
+        _isFromCache = snapshot.metadata.isFromCache;
+
+        // Retrieves the pending synchronisation status
+        _hasPendingWrites = snapshot.metadata.hasPendingWrites;
 
         // Stops the loading indicator
         _isLoading = false;
 
-        // Clears previous loading errors
+        // Clears previous error messages
         _errorMessage = null;
 
-        // Updates the connected screens
+        // Updates the application screens
         notifyListeners();
       },
 
+      // Handles database errors
       onError: (Object error) {
 
-        // Logs the database error for debugging
+        // Displays the error in the debug console
         debugPrint('Unable to load journeys: $error');
 
         // Stores a user-friendly error message
@@ -96,24 +128,27 @@ class JourneyProvider extends ChangeNotifier {
         // Stops the loading indicator
         _isLoading = false;
 
-        // Updates the connected screens
+        // Updates the application screens
         notifyListeners();
       },
     );
   }
 
-  // CREATE - Adds a new journey
+  // Creates a new journey
   Future<void> addJourney(Journey journey) async {
+
     await _journeyService.addJourney(journey);
   }
 
-  // UPDATE - Updates an existing journey
+  // Updates an existing journey
   Future<void> updateJourney(Journey journey) async {
+
     await _journeyService.updateJourney(journey);
   }
 
-  // DELETE - Removes a journey
+  // Deletes an existing journey
   Future<void> deleteJourney(String journeyId) async {
+
     await _journeyService.deleteJourney(journeyId);
   }
 
@@ -121,10 +156,9 @@ class JourneyProvider extends ChangeNotifier {
   @override
   void dispose() {
 
-    // Cancels the database subscription
+    // Cancels the Firestore subscription
     _subscription?.cancel();
 
-    // Disposes the provider
     super.dispose();
   }
 }

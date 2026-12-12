@@ -1,4 +1,3 @@
-
 // Imports Flutter Material components
 import 'package:material_ui/material_ui.dart';
 
@@ -17,37 +16,32 @@ import 'journeys_screen.dart';
 import 'expenses_screen.dart';
 import 'budget_screen.dart';
 import 'analytics_screen.dart';
+// Imports the synchronisation status widget
+import '../widgets/sync_status.dart';
 
 // Creates the home dashboard
 class HomeScreen extends StatelessWidget {
-
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-
     // Retrieves journey data from the provider
     final journeyProvider = context.watch<JourneyProvider>();
 
     // Creates the dashboard layout
     return Scaffold(
-
       // Displays the application name
-      appBar: AppBar(
-        title: const Text('TripMint'),
-      ),
+      appBar: AppBar(title: const Text('TripMint')),
 
       // Allows the dashboard to scroll
       body: SingleChildScrollView(
         child: Padding(
-
           // Adds space around the dashboard content
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 100),
 
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-
               // Displays the welcome heading
               const Text(
                 'Ready to explore?',
@@ -63,11 +57,17 @@ class HomeScreen extends StatelessWidget {
               // Displays the dashboard introduction
               const Text(
                 'Your next adventure starts here.',
-                style: TextStyle(
-                  fontSize: 15,
-                  color: AppTheme.textColor,
-                ),
+                style: TextStyle(fontSize: 15, color: AppTheme.textColor),
               ),
+              const SizedBox(height: 16),
+
+              // Displays the journey synchronisation status
+              if (!journeyProvider.isLoading &&
+                  journeyProvider.errorMessage == null)
+                SyncStatus(
+                  isFromCache: journeyProvider.isFromCache,
+                  hasPendingWrites: journeyProvider.hasPendingWrites,
+                ),
 
               const SizedBox(height: 24),
 
@@ -85,7 +85,6 @@ class HomeScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-
                     // Displays the wallet icon
                     const Icon(
                       Icons.account_balance_wallet_outlined,
@@ -98,10 +97,7 @@ class HomeScreen extends StatelessWidget {
                     // Displays the budget heading
                     const Text(
                       'Total Travel Budget',
-                      style: TextStyle(
-                        color: Colors.white70,
-                        fontSize: 15,
-                      ),
+                      style: TextStyle(color: Colors.white70, fontSize: 15),
                     ),
 
                     const SizedBox(height: 8),
@@ -137,7 +133,6 @@ class HomeScreen extends StatelessWidget {
                 width: double.infinity,
 
                 child: ElevatedButton.icon(
-
                   // Displays the expense icon
                   icon: const Icon(Icons.receipt_long),
 
@@ -156,11 +151,9 @@ class HomeScreen extends StatelessWidget {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-
                         // Provides access to both providers
                         builder: (context) => MultiProvider(
                           providers: [
-
                             // Shares the existing journey provider
                             ChangeNotifierProvider.value(
                               value: journeyProvider,
@@ -188,11 +181,8 @@ class HomeScreen extends StatelessWidget {
                 width: double.infinity,
 
                 child: ElevatedButton.icon(
-
                   // Displays the budget icon
-                  icon: const Icon(
-                    Icons.account_balance_wallet_outlined,
-                  ),
+                  icon: const Icon(Icons.account_balance_wallet_outlined),
 
                   // Displays the button label
                   label: const Text('Budget Management'),
@@ -209,11 +199,9 @@ class HomeScreen extends StatelessWidget {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-
                         // Provides access to both providers
                         builder: (context) => MultiProvider(
                           providers: [
-
                             // Shares the existing journey provider
                             ChangeNotifierProvider.value(
                               value: journeyProvider,
@@ -241,7 +229,6 @@ class HomeScreen extends StatelessWidget {
                 width: double.infinity,
 
                 child: ElevatedButton.icon(
-
                   // Displays the analytics icon
                   icon: const Icon(Icons.bar_chart),
 
@@ -260,11 +247,9 @@ class HomeScreen extends StatelessWidget {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-
                         // Provides access to both providers
                         builder: (context) => MultiProvider(
                           providers: [
-
                             // Shares the existing journey provider
                             ChangeNotifierProvider.value(
                               value: journeyProvider,
@@ -301,90 +286,81 @@ class HomeScreen extends StatelessWidget {
 
               // Displays a loading indicator
               if (journeyProvider.isLoading)
-                const Center(
-                  child: CircularProgressIndicator(),
-                )
-
+                const Center(child: CircularProgressIndicator())
               // Displays database errors
               else if (journeyProvider.errorMessage != null)
                 Center(
                   child: Text(
                     journeyProvider.errorMessage!,
-                    style: const TextStyle(
-                      color: Colors.red,
-                    ),
+                    style: const TextStyle(color: Colors.red),
                   ),
                 )
-
               // Displays an empty state when no journeys exist
               else if (journeyProvider.journeys.isEmpty)
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(30),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(30),
 
-                    // Sets the empty state card appearance
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
+                  // Sets the empty state card appearance
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
 
-                    child: const Column(
-                      children: [
+                  child: const Column(
+                    children: [
+                      // Displays the luggage icon
+                      Icon(
+                        Icons.luggage_outlined,
+                        size: 65,
+                        color: AppTheme.secondaryColor,
+                      ),
 
-                        // Displays the luggage icon
-                        Icon(
-                          Icons.luggage_outlined,
-                          size: 65,
-                          color: AppTheme.secondaryColor,
+                      SizedBox(height: 16),
+
+                      // Displays the empty state heading
+                      Text(
+                        'No journeys yet',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
                         ),
+                      ),
 
-                        SizedBox(height: 16),
+                      SizedBox(height: 8),
 
-                        // Displays the empty state heading
-                        Text(
-                          'No journeys yet',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
+                      // Encourages the user to create a journey
+                      Text(
+                        'Start planning your first adventure.',
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
+                )
+              // Displays existing journey records
+              else
+                ...journeyProvider.journeys.map(
+                  (journey) => Card(
+                    child: ListTile(
+                      // Displays the destination icon
+                      leading: const Icon(
+                        Icons.location_on_outlined,
+                        color: AppTheme.secondaryColor,
+                      ),
 
-                        SizedBox(height: 8),
+                      // Displays the journey title
+                      title: Text(journey.title),
 
-                        // Encourages the user to create a journey
-                        Text(
-                          'Start planning your first adventure.',
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
-                    ),
-                  )
+                      // Displays the journey destination
+                      subtitle: Text(journey.destination),
 
-                // Displays existing journey records
-                else
-                  ...journeyProvider.journeys.map(
-                        (journey) => Card(
-                      child: ListTile(
-
-                        // Displays the destination icon
-                        leading: const Icon(
-                          Icons.location_on_outlined,
-                          color: AppTheme.secondaryColor,
-                        ),
-
-                        // Displays the journey title
-                        title: Text(journey.title),
-
-                        // Displays the journey destination
-                        subtitle: Text(journey.destination),
-
-                        // Displays the journey budget
-                        trailing: Text(
-                          'LKR ${journey.budget.toStringAsFixed(0)}',
-                        ),
+                      // Displays the journey budget
+                      trailing: Text(
+                        'LKR ${journey.budget.toStringAsFixed(0)}',
                       ),
                     ),
                   ),
+                ),
             ],
           ),
         ),
@@ -392,7 +368,6 @@ class HomeScreen extends StatelessWidget {
 
       // Creates the My Journeys navigation button
       floatingActionButton: FloatingActionButton.extended(
-
         // Sets the button colours
         backgroundColor: AppTheme.primaryColor,
         foregroundColor: Colors.white,
@@ -403,7 +378,6 @@ class HomeScreen extends StatelessWidget {
             context,
             MaterialPageRoute(
               builder: (context) => ChangeNotifierProvider.value(
-
                 // Shares the existing journey provider
                 value: journeyProvider,
 

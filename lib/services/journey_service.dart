@@ -5,76 +5,67 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 // Imports Firebase Authentication
 import 'package:firebase_auth/firebase_auth.dart';
 
-// Imports the journey data model
+// Imports the journey model
 import '../models/journey.dart';
 
-// Handles journey database operations
+// Manages journey database operations
 class JourneyService {
 
   // Creates a Firestore instance
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-  // Returns the current user's journey collection
+  // Retrieves the current user's journey collection
   CollectionReference<Map<String, dynamic>> get _journeys {
 
-    // Gets the current authenticated user
-    // Gets the current authenticated user
+    // Retrieves the authenticated user
     final user = FirebaseAuth.instance.currentUser;
 
-// Prevents unauthenticated database access
+    // Checks whether the user is authenticated
     if (user == null) {
       throw StateError('User is not authenticated.');
     }
 
-// Gets the authenticated user's unique ID
+    // Retrieves the user's unique ID
     final uid = user.uid;
 
-    // Returns the user's personal journey collection
+    // Returns the user's journey collection
     return _firestore
         .collection('users')
         .doc(uid)
         .collection('journeys');
   }
 
-  // CREATE - Saves a new journey
+  // Creates a new journey
   Future<void> addJourney(Journey journey) async {
 
-    // Creates a document with an automatically generated ID
+    // Saves the journey in Firestore
     await _journeys.add(journey.toMap());
   }
 
-  // READ - Retrieves journeys and listens for changes
-  Stream<List<Journey>> getJourneys() {
+  // Retrieves journeys and synchronisation metadata
+  Stream<QuerySnapshot<Map<String, dynamic>>> getJourneys() {
 
-    // Retrieves journeys ordered by creation date
+    // Retrieves journeys in descending creation order
     return _journeys
         .orderBy('createdAt', descending: true)
-        .snapshots()
-        .map((snapshot) {
 
-      // Converts Firestore documents into journey objects
-      return snapshot.docs.map((doc) {
-
-        // Creates a journey using the document ID and data
-        return Journey.fromMap(doc.id, doc.data());
-
-      }).toList();
-    });
+    // Includes changes to synchronisation metadata
+        .snapshots(includeMetadataChanges: true);
   }
 
-  // UPDATE - Updates an existing journey
+  // Updates an existing journey
   Future<void> updateJourney(Journey journey) async {
 
-    // Finds the journey using its ID and updates its data
+    // Updates the selected journey document
     await _journeys
         .doc(journey.id)
         .update(journey.toMap());
   }
 
-  // DELETE - Removes an existing journey
+  // Deletes an existing journey
   Future<void> deleteJourney(String journeyId) async {
 
-    // Finds and deletes the selected journey
+    // Deletes the selected journey document
     await _journeys.doc(journeyId).delete();
   }
 }

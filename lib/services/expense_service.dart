@@ -1,12 +1,14 @@
 
-// Imports Firebase packages
+// Imports Cloud Firestore
 import 'package:cloud_firestore/cloud_firestore.dart';
+
+// Imports Firebase Authentication
 import 'package:firebase_auth/firebase_auth.dart';
 
 // Imports the expense model
 import '../models/expense.dart';
 
-// Handles expense database operations
+// Manages expense database operations
 class ExpenseService {
 
   // Creates a Firestore instance
@@ -30,40 +32,39 @@ class ExpenseService {
         .collection('expenses');
   }
 
-  // CREATE: Adds a new expense
+  // Creates a new expense
   Future<void> addExpense(Expense expense) async {
+
+    // Saves the expense in Firestore
     await _expenses.add(expense.toMap());
   }
 
-  // READ: Retrieves expenses for a selected journey
-  Stream<List<Expense>> getExpenses(String journeyId) {
+  // Retrieves expenses and synchronisation metadata
+  Stream<QuerySnapshot<Map<String, dynamic>>> getExpenses(
+      String journeyId,
+      ) {
 
-    // Filters expenses using the journey ID
+    // Retrieves expenses belonging to the selected journey
     return _expenses
         .where('journeyId', isEqualTo: journeyId)
-        .snapshots()
-        .map((snapshot) {
 
-      // Converts Firestore records into expense objects
-      final expenses = snapshot.docs.map((doc) {
-        return Expense.fromMap(doc.id, doc.data());
-      }).toList();
-
-      // Sorts expenses from newest to oldest
-      expenses.sort((a, b) => b.date.compareTo(a.date));
-
-      // Returns the expense list
-      return expenses;
-    });
+    // Includes synchronisation metadata changes
+        .snapshots(includeMetadataChanges: true);
   }
 
-  // UPDATE: Updates an existing expense
+  // Updates an existing expense
   Future<void> updateExpense(Expense expense) async {
-    await _expenses.doc(expense.id).update(expense.toMap());
+
+    // Updates the selected expense document
+    await _expenses
+        .doc(expense.id)
+        .update(expense.toMap());
   }
 
-  // DELETE: Removes an expense
+  // Deletes an existing expense
   Future<void> deleteExpense(String expenseId) async {
+
+    // Deletes the selected expense document
     await _expenses.doc(expenseId).delete();
   }
 }
