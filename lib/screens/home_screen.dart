@@ -15,6 +15,8 @@ import '../theme/app_theme.dart';
 // Imports the required screens
 import 'journeys_screen.dart';
 import 'expenses_screen.dart';
+import 'budget_screen.dart';
+import 'analytics_screen.dart';
 
 // Creates the home dashboard
 class HomeScreen extends StatelessWidget {
@@ -172,6 +174,110 @@ class HomeScreen extends StatelessWidget {
 
                           // Displays the Travel Expenses screen
                           child: const ExpensesScreen(),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              // Creates the Budget Management button
+              SizedBox(
+                width: double.infinity,
+
+                child: ElevatedButton.icon(
+
+                  // Displays the budget icon
+                  icon: const Icon(
+                    Icons.account_balance_wallet_outlined,
+                  ),
+
+                  // Displays the button label
+                  label: const Text('Budget Management'),
+
+                  // Sets the button appearance
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppTheme.primaryColor,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.all(16),
+                  ),
+
+                  // Opens the Budget Management screen
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+
+                        // Provides access to both providers
+                        builder: (context) => MultiProvider(
+                          providers: [
+
+                            // Shares the existing journey provider
+                            ChangeNotifierProvider.value(
+                              value: journeyProvider,
+                            ),
+
+                            // Creates a new expense provider
+                            ChangeNotifierProvider(
+                              create: (context) => ExpenseProvider(),
+                            ),
+                          ],
+
+                          // Displays the Budget Management screen
+                          child: const BudgetScreen(),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              // Creates the Expense Analytics button
+              SizedBox(
+                width: double.infinity,
+
+                child: ElevatedButton.icon(
+
+                  // Displays the analytics icon
+                  icon: const Icon(Icons.bar_chart),
+
+                  // Displays the button label
+                  label: const Text('Expense Analytics'),
+
+                  // Sets the button appearance
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppTheme.primaryColor,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.all(16),
+                  ),
+
+                  // Opens the Expense Analytics screen
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+
+                        // Provides access to both providers
+                        builder: (context) => MultiProvider(
+                          providers: [
+
+                            // Shares the existing journey provider
+                            ChangeNotifierProvider.value(
+                              value: journeyProvider,
+                            ),
+
+                            // Creates a new expense provider
+                            ChangeNotifierProvider(
+                              create: (context) => ExpenseProvider(),
+                            ),
+                          ],
+
+                          // Displays the Expense Analytics screen
+                          child: const AnalyticsScreen(),
                         ),
                       ),
                     );
