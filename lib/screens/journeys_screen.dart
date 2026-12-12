@@ -1,4 +1,3 @@
-
 // Imports Flutter Material components
 import 'package:material_ui/material_ui.dart';
 
@@ -28,7 +27,6 @@ class JourneysScreen extends StatefulWidget {
 
 // Manages the journey screen state
 class _JourneysScreenState extends State<JourneysScreen> {
-
   // Stores the search text
   String _searchQuery = '';
 
@@ -37,10 +35,9 @@ class _JourneysScreenState extends State<JourneysScreen> {
 
   // Opens the form to create or edit a journey
   Future<void> _openJourneyForm(
-      BuildContext context, {
-        Journey? journey,
-      }) async {
-
+    BuildContext context, {
+    Journey? journey,
+  }) async {
     // Gets the existing journey provider
     final provider = context.read<JourneyProvider>();
 
@@ -54,12 +51,10 @@ class _JourneysScreenState extends State<JourneysScreen> {
     if (result == null || !context.mounted) return;
 
     try {
-
       // Creates a new journey
       if (journey == null) {
         await provider.addJourney(result);
       } else {
-
         // Updates an existing journey
         await provider.updateJourney(result);
       }
@@ -77,9 +72,7 @@ class _JourneysScreenState extends State<JourneysScreen> {
           ),
         ),
       );
-
     } catch (e) {
-
       // Logs the database error
       debugPrint('Unable to save journey: $e');
 
@@ -87,20 +80,14 @@ class _JourneysScreenState extends State<JourneysScreen> {
       if (!context.mounted) return;
 
       // Displays an error message
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Unable to save journey.'),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Unable to save journey.')));
     }
   }
 
   // Confirms and deletes a journey
-  Future<void> _deleteJourney(
-      BuildContext context,
-      Journey journey,
-      ) async {
-
+  Future<void> _deleteJourney(BuildContext context, Journey journey) async {
     // Gets the existing journey provider
     final provider = context.read<JourneyProvider>();
 
@@ -108,17 +95,13 @@ class _JourneysScreenState extends State<JourneysScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-
         // Displays the confirmation heading
         title: const Text('Delete Journey'),
 
         // Displays the selected journey title
-        content: Text(
-          'Are you sure you want to delete ${journey.title}?',
-        ),
+        content: Text('Are you sure you want to delete ${journey.title}?'),
 
         actions: [
-
           // Cancels the deletion
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -128,10 +111,7 @@ class _JourneysScreenState extends State<JourneysScreen> {
           // Confirms the deletion
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text(
-              'Delete',
-              style: TextStyle(color: Colors.red),
-            ),
+            child: const Text('Delete', style: TextStyle(color: Colors.red)),
           ),
         ],
       ),
@@ -141,8 +121,7 @@ class _JourneysScreenState extends State<JourneysScreen> {
     if (confirmed != true || !context.mounted) return;
 
     try {
-
-      // Deletes the selected journey
+      // Deletes the journey after checking associated expenses
       await provider.deleteJourney(journey.id);
 
       // Checks whether the screen is still active
@@ -150,41 +129,39 @@ class _JourneysScreenState extends State<JourneysScreen> {
 
       // Displays a confirmation message
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Journey deleted successfully.'),
-        ),
+        const SnackBar(content: Text('Journey deleted successfully.')),
       );
-
     } catch (e) {
-
-      // Logs the database error
+      // Logs the deletion error
       debugPrint('Unable to delete journey: $e');
 
       // Checks whether the screen is still active
       if (!context.mounted) return;
 
-      // Displays an error message
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Unable to delete journey.'),
-        ),
-      );
+      // Stores the default error message
+      String message =
+          'Unable to verify or delete journey. Please check your connection.';
+
+      // Displays the reason when deletion is restricted
+      if (e is StateError) {
+        message = e.message;
+      }
+
+      // Displays the appropriate error message
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
     }
   }
 
   @override
   Widget build(BuildContext context) {
-
     // Listens for journey data changes
     final provider = context.watch<JourneyProvider>();
 
     // Creates the screen layout
     return Scaffold(
-
       // Displays the screen title
-      appBar: AppBar(
-        title: const Text('My Journeys'),
-      ),
+      appBar: AppBar(title: const Text('My Journeys')),
 
       // Adds spacing around the screen content
       body: Padding(
@@ -193,7 +170,6 @@ class _JourneysScreenState extends State<JourneysScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-
             // Displays the section heading
             const Text(
               'Your adventures',
@@ -209,16 +185,13 @@ class _JourneysScreenState extends State<JourneysScreen> {
             // Displays the section description
             const Text(
               'Plan and manage your upcoming trips.',
-              style: TextStyle(
-                color: AppTheme.textColor,
-              ),
+              style: TextStyle(color: AppTheme.textColor),
             ),
 
             const SizedBox(height: 20),
 
             // Creates the journey search field
             TextField(
-
               // Connects the search controller
               controller: _searchController,
 
@@ -242,18 +215,18 @@ class _JourneysScreenState extends State<JourneysScreen> {
                 // Displays a clear button when text exists
                 suffixIcon: _searchController.text.isNotEmpty
                     ? IconButton(
-                  icon: const Icon(Icons.clear),
+                        icon: const Icon(Icons.clear),
 
-                  // Clears the search field
-                  onPressed: () {
-                    _searchController.clear();
+                        // Clears the search field
+                        onPressed: () {
+                          _searchController.clear();
 
-                    // Restores the complete journey list
-                    setState(() {
-                      _searchQuery = '';
-                    });
-                  },
-                )
+                          // Restores the complete journey list
+                          setState(() {
+                            _searchQuery = '';
+                          });
+                        },
+                      )
                     : null,
 
                 // Sets the search field background
@@ -270,9 +243,7 @@ class _JourneysScreenState extends State<JourneysScreen> {
             const SizedBox(height: 16),
 
             // Displays the journey content
-            Expanded(
-              child: _buildJourneyList(context, provider),
-            ),
+            Expanded(child: _buildJourneyList(context, provider)),
           ],
         ),
       ),
@@ -295,27 +266,18 @@ class _JourneysScreenState extends State<JourneysScreen> {
   }
 
   // Displays journeys based on the provider state
-  Widget _buildJourneyList(
-      BuildContext context,
-      JourneyProvider provider,
-      ) {
-
+  Widget _buildJourneyList(BuildContext context, JourneyProvider provider) {
     // Displays the loading indicator
     if (provider.isLoading) {
-      return const Center(
-        child: CircularProgressIndicator(),
-      );
+      return const Center(child: CircularProgressIndicator());
     }
 
     // Displays a database error
-    if (provider.errorMessage != null &&
-        provider.journeys.isEmpty) {
-
+    if (provider.errorMessage != null && provider.journeys.isEmpty) {
       return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-
             // Displays the database error message
             Text(provider.errorMessage!),
 
@@ -331,12 +293,10 @@ class _JourneysScreenState extends State<JourneysScreen> {
 
     // Displays an empty state when no journeys exist
     if (provider.journeys.isEmpty) {
-
       return const Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-
             // Displays the luggage icon
             Icon(
               Icons.luggage_outlined,
@@ -349,10 +309,7 @@ class _JourneysScreenState extends State<JourneysScreen> {
             // Displays the empty state heading
             Text(
               'No journeys yet',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
 
             SizedBox(height: 8),
@@ -369,37 +326,26 @@ class _JourneysScreenState extends State<JourneysScreen> {
 
     // Filters journeys by title or destination
     final filteredJourneys = provider.journeys.where((journey) {
-
       // Checks whether the journey matches the search
       return journey.title.toLowerCase().contains(_searchQuery) ||
           journey.destination.toLowerCase().contains(_searchQuery);
-
     }).toList();
 
     // Displays an empty state when no search results exist
     if (filteredJourneys.isEmpty) {
-
       return const Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-
             // Displays the search icon
-            Icon(
-              Icons.search_off,
-              size: 60,
-              color: AppTheme.secondaryColor,
-            ),
+            Icon(Icons.search_off, size: 60, color: AppTheme.secondaryColor),
 
             SizedBox(height: 16),
 
             // Displays the search result heading
             Text(
               'No matching journeys',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
 
             SizedBox(height: 8),
@@ -416,7 +362,6 @@ class _JourneysScreenState extends State<JourneysScreen> {
 
     // Displays the matching journeys
     return ListView.builder(
-
       // Adds space below the final journey card
       padding: const EdgeInsets.only(bottom: 80),
 
@@ -424,7 +369,6 @@ class _JourneysScreenState extends State<JourneysScreen> {
       itemCount: filteredJourneys.length,
 
       itemBuilder: (context, index) {
-
         // Gets the matching journey
         final journey = filteredJourneys[index];
 
@@ -433,10 +377,7 @@ class _JourneysScreenState extends State<JourneysScreen> {
           journey: journey,
 
           // Opens the form for editing
-          onEdit: () => _openJourneyForm(
-            context,
-            journey: journey,
-          ),
+          onEdit: () => _openJourneyForm(context, journey: journey),
 
           // Opens the deletion confirmation
           onDelete: () => _deleteJourney(context, journey),
@@ -448,7 +389,6 @@ class _JourneysScreenState extends State<JourneysScreen> {
   // Releases resources when the screen is closed
   @override
   void dispose() {
-
     // Disposes the search controller
     _searchController.dispose();
 
