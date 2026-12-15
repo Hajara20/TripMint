@@ -374,34 +374,47 @@ class _BudgetScreenState extends State<BudgetScreen> {
   }
 
   // Creates a reusable financial summary card
-  Widget _summaryCard(String title, double amount, Color colour) {
-    return Card(
-      color: Colors.white,
+  // Creates a reusable financial summary card
+  Widget _summaryCard(
+      String title,
+      double amount,
+      Color colour,
+      ) {
 
-      child: Padding(
-        padding: const EdgeInsets.all(20),
+    // Creates a full-width summary card
+    return SizedBox(
+      width: double.infinity,
 
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Displays the summary heading
-            Text(title),
+      child: Card(
+        color: Colors.white,
 
-            const SizedBox(height: 8),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
 
-            // Displays the financial amount
-            Text(
-              'LKR ${amount.toStringAsFixed(2)}',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
 
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: colour,
+              // Displays the summary heading
+              Text(title),
+
+              const SizedBox(height: 8),
+
+              // Displays the financial amount
+              Text(
+                'LKR ${amount.toStringAsFixed(2)}',
+
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                  color: colour,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
-}
+  }
+
